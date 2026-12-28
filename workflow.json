@@ -1,0 +1,395 @@
+{
+  "name": "AI Lead Capture & Follow-Up Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        704,
+        112
+      ],
+      "id": "117d15f2-1b7d-46e7-a59b-ca9f4f4155fd",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "uvjTdHqLn2gL12fg",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "120a0528-509d-4473-8ef9-34c5fe57a32b",
+      "name": "1. Lead Form Webhook",
+      "webhookId": "79446a8d-442e-4857-a939-7dedb021d02a"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4",
+          "mode": "list",
+          "cachedResultName": "AI Lead CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $json.body.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4d8fd07b-4a8d-4cee-9f3a-d064d5851aa0",
+      "name": "2. Check Existing Lead",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Vlnds8FGmQyUCPKx",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3475b03e-1a31-464f-b8ad-9f1895d5fea5",
+              "leftValue": "={{ $json.email || \"\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "8903caeb-f9c5-433d-83a0-c9d618ca3a32",
+      "name": "3. Is New Lead?"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a helpful sales operations assistant for a web & AI automation agency.\nAnalyze this new website enquiry and respond ONLY with a valid JSON object (no markdown fences, no extra text).\n\nLead Name: {{ $('1. Lead Form Webhook').item.json.body.name }}\nCompany: {{ $('1. Lead Form Webhook').item.json.body.company }}\nMessage: {{ $('1. Lead Form Webhook').item.json.body.message }}\n\nReturn this exact JSON structure:\n{\n  \"urgency\": \"High\" | \"Medium\" | \"Low\",\n  \"summary\": \"One short sentence summarizing what they need\",\n  \"email_subject\": \"Short, natural subject line for the reply\",\n  \"email_body\": \"A warm, concise 3-4 sentence reply acknowledging their specific need and suggesting a quick 15-minute call this week. Sign off as Mohamed.\"\n}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "703e5e5d-dbfe-4d02-b433-d83aaf9f26fc",
+      "name": "4. AI Qualify & Draft"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clean markdown code fences if the LLM accidentally included them\nlet raw = $input.first().json.text || $input.first().json.output || \"\";\nraw = raw.replace(/```json/g, \"\").replace(/```/g, \"\").trim();\n\nconst parsed = JSON.parse(raw);\n\nreturn [{\n  json: {\n    timestamp: new Date().toISOString(),\n    name: $('1. Lead Form Webhook').item.json.body.name,\n    email: $('1. Lead Form Webhook').item.json.body.email,\n    company: $('1. Lead Form Webhook').item.json.body.company,\n    message: $('1. Lead Form Webhook').item.json.body.message,\n    urgency: parsed.urgency,\n    summary: parsed.summary,\n    email_subject: parsed.email_subject,\n    email_body: parsed.email_body,\n    status: \"Draft Created\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        -96
+      ],
+      "id": "adf570f3-7f89-4fdc-b19e-15486675a786",
+      "name": "5. Parse AI Output"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4",
+          "mode": "list",
+          "cachedResultName": "AI Lead CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $json.timestamp }}",
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "company": "={{ $json.company }}",
+            "message": "={{ $json.message }}",
+            "urgency": "={{ $json.urgency }}",
+            "summary": "={{ $json.summary }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "urgency",
+              "displayName": "urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1264,
+        -96
+      ],
+      "id": "8afed8b4-a0e2-40a2-a380-34082cf9e539",
+      "name": "6. Log Lead to CRM",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Vlnds8FGmQyUCPKx",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('5. Parse AI Output').item.json.email_subject }}",
+        "message": "={{ $('5. Parse AI Output').item.json.email_body }}",
+        "options": {
+          "sendTo": "={{ $('5. Parse AI Output').item.json.email }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        -96
+      ],
+      "id": "2e217b08-6f1a-49a7-b9a0-3e5a58861ffd",
+      "name": "7. Create Gmail Draft",
+      "webhookId": "de8d8df0-164c-466a-8159-599df96d366c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YsZssciSL4Y4l8aP",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "4. AI Qualify & Draft",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "1. Lead Form Webhook": {
+      "main": [
+        [
+          {
+            "node": "2. Check Existing Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Check Existing Lead": {
+      "main": [
+        [
+          {
+            "node": "3. Is New Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Is New Lead?": {
+      "main": [
+        [
+          {
+            "node": "4. AI Qualify & Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "4. AI Qualify & Draft": {
+      "main": [
+        [
+          {
+            "node": "5. Parse AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "5. Parse AI Output": {
+      "main": [
+        [
+          {
+            "node": "6. Log Lead to CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "6. Log Lead to CRM": {
+      "main": [
+        [
+          {
+            "node": "7. Create Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4f033147-42ee-4b64-92e2-e509ce6e8659",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6adc4a0f2270ce5879d2028cf9b0375008a24e5ccd7a9f66cd7146a766cccfed"
+  },
+  "nodeGroups": [],
+  "id": "jalusyQAlhix4mSz",
+  "tags": []
+}
