@@ -2,7 +2,7 @@
 
 An end-to-end lead intake and follow-up automation built with **n8n**, **Google Sheets**, **Gmail**, and an **LLM**. It captures incoming website enquiries via webhook, deduplicates repeat submissions, qualifies lead urgency, logs everything to a CRM sheet, and creates a personalized **approval-first Gmail draft** so enquiries never sit unanswered.
 
-![n8n Workflow Canvas](./canvas.png)
+![n8n Workflow Canvas](./canvas.jpeg)
 
 ## Problem
 Agencies and service businesses frequently lose warm leads when website contact-form enquiries sit unread in shared inboxes. At the same time, blind AI auto-replies risk embarrassing mistakes or sending duplicate emails if a prospect submits a form twice.
