@@ -16,7 +16,7 @@
       "name": "OpenRouter Chat Model",
       "credentials": {
         "openRouterApi": {
-          "id": "uvjTdHqLn2gL12fg",
+          "id": "YOUR_OPENROUTER_CREDENTIAL_ID",
           "name": "OpenRouter account"
         }
       }
@@ -35,23 +35,23 @@
       ],
       "id": "120a0528-509d-4473-8ef9-34c5fe57a32b",
       "name": "1. Lead Form Webhook",
-      "webhookId": "79446a8d-442e-4857-a939-7dedb021d02a"
+      "webhookId": "YOUR_WEBHOOK_ID"
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
           "cachedResultName": "AI Lead CRM",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Leads",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
         },
         "filtersUI": {
           "values": [
@@ -74,8 +74,8 @@
       "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "Vlnds8FGmQyUCPKx",
-          "name": "Google Sheets account 3"
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
         }
       }
     },
@@ -146,17 +146,17 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
           "cachedResultName": "AI Lead CRM",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4/edit?usp=drivesdk"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Leads",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h3bJxw8joS5c1LGaHhFZfs3ti5kJdhSl7EWhIYMssK4/edit#gid=0"
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -268,8 +268,8 @@
       "name": "6. Log Lead to CRM",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "Vlnds8FGmQyUCPKx",
-          "name": "Google Sheets account 3"
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account"
         }
       }
     },
@@ -290,10 +290,10 @@
       ],
       "id": "2e217b08-6f1a-49a7-b9a0-3e5a58861ffd",
       "name": "7. Create Gmail Draft",
-      "webhookId": "de8d8df0-164c-466a-8159-599df96d366c",
+      "webhookId": "YOUR_GMAIL_WEBHOOK_ID",
       "credentials": {
         "gmailOAuth2": {
-          "id": "YsZssciSL4Y4l8aP",
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
           "name": "Gmail account"
         }
       }
@@ -384,12 +384,12 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "4f033147-42ee-4b64-92e2-e509ce6e8659",
+  "versionId": "YOUR_VERSION_ID",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "6adc4a0f2270ce5879d2028cf9b0375008a24e5ccd7a9f66cd7146a766cccfed"
+    "templateCredsSetupCompleted": false,
+    "instanceId": "YOUR_INSTANCE_ID"
   },
   "nodeGroups": [],
-  "id": "jalusyQAlhix4mSz",
+  "id": "YOUR_WORKFLOW_ID",
   "tags": []
 }
